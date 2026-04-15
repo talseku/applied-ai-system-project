@@ -1,0 +1,117 @@
+* Design a scoring rule that turns data into recommendations
+* Evaluate what your system gets right and wrong
+* Reflect on how this mirrors real world AI recommenders
+
+=== SONG ===
+[genre] (enum): categorical style label, e.g. "rock", "jazz", "pop"
+[mood] (enum): emotional tone of the song, e.g. "melancholic", "upbeat", "aggressive"
+[energy] (float 0–1): intensity and activity level; 0 = calm, 1 = intense
+[tempo_bpm] (float): beats per minute, e.g. 72.0 to 180.0
+[decade] (int): release decade as a number, e.g. 1980, 1990, 2020
+[family_friendly] (bool): whether the song contains explicit content
+[valence] (float 0–1): musical positivity; 0 = dark/sad, 1 = happy/euphoric
+[acousticness] (float 0–1): degree of acoustic vs. electronic production
+[danceability] (float 0–1): how suitable the rhythm and beat is for dancing
+[is_live] (bool): live recording vs. studio recording
+
+
+=== USER PROFILE ===
+[top_genres] (list[enum], ranked): ordered list of preferred genres, e.g. ["jazz", "indie", "pop"]
+[disliked_genres] (list[enum]): hard-exclude list for genres
+[disliked_artists] (list[str]): hard-exclude list for specific artists
+[mood_preferences] (dict[enum, float]): weighted mood affinities, e.g. {"upbeat": 0.8, "melancholic": 0.3}
+[energy_range] (tuple[float, float]): acceptable energy band, e.g. (0.3, 0.8)
+[tempo_range_bpm] (tuple[float, float]): acceptable tempo band, e.g. (80.0, 140.0)
+[preferred_decade_range] (tuple[int, int]): era window, e.g. (1980, 2000)
+[danceability_preference] (float 0–1): target danceability level for recommendations
+[listening_context] (enum): intended use, e.g. "workout", "study", "commute", "social"
+[prefers_live] (bool or float 0–1): affinity for live recordings over studio versions
+[variety_preference] (float 0–1): 0 = repeat familiar artists/songs, 1 = maximize novelty
+
+
+=== SCORING RULE ===
+
+Total score = normalised weighted sum of per-feature scores, range [0.0, 1.0].
+Normalised means the total is divided by the sum of weights for features that
+have active user preferences, so scores stay comparable even when some prefs
+are absent.
+
+--- PRE-SCORING HARD FILTERS (songs excluded entirely before scoring) ---
+    disliked_genres     exclude songs whose genre is in user's disliked list
+    disliked_artists    exclude songs by artists in user's disliked list
+    family_friendly     if True, exclude songs where family_friendly = False
+
+--- CATEGORICAL FEATURES — similarity table (partial credit for related values) ---
+    genre_score     weight: 0.25    supports ranked top_genres list; rank-1 = 1.0×, rank-2 = 0.7×, ...
+    mood_score      weight: 0.18    supports weighted mood_preferences dict; best match wins
+
+--- NUMERICAL FEATURES — Gaussian proximity or range proximity ---
+
+    Gaussian: score = exp( -(song_value - user_target)² / (2 × σ²) )
+        σ = 0.2 for 0–1 normalised features; 1.0 at perfect match, <0.14 at ±0.4.
+
+    Range: score = 1.0 if song_value within [low, high],
+                   else Gaussian decay from nearest edge.
+
+    energy_score        weight: 0.15    range: energy_range tuple or single Gaussian target
+    valence_score       weight: 0.12    single Gaussian target
+    danceability_score  weight: 0.09    danceability_preference; single Gaussian target
+    acousticness_score  weight: 0.05    single Gaussian target
+    tempo_score         weight: 0.08    range: tempo_range_bpm tuple; σ = 15 BPM outside range
+    decade_score        weight: 0.05    range: preferred_decade_range tuple; σ = 10 years outside range
+    is_live_score       weight: 0.03    score = prefers_live if is_live else (1 − prefers_live)
+
+--- CONTEXT BLENDING (applied before scoring, fills in missing prefs) ---
+    listening_context   "workout" / "study" / "commute" / "social" / "sleep"
+    Each context maps to default energy_range and tempo_range_bpm values.
+    Context defaults are only applied for keys the user has not explicitly set.
+
+--- VARIETY RERANKING (applied after scoring, at the list level) ---
+    variety_preference  0.0 = no reranking; 1.0 = maximum artist diversity
+    Each repeated artist in the result is penalised by 25% × variety_preference
+    per additional occurrence, computed greedily over the ranked pool.
+
+=== REAL RECOMMENDATION SYSTEMS ===
+Collaborative Filtering: “People similar to you liked this, so you might like it too.”
+    * Looks at USER BEHAVIOR & builds patterns from interactions
+    * Needs lots of user behavior data (bad for beginning)
+
+Content-Based Filtering: “You liked this item’s characteristics, so here are more items with similar characteristics.”
+    * Uses ITEM ATTRIBUTES (doesn't depend on other users)
+    * Builds a profile of what a user likes based on these features
+    * Best for starting out
+    * Transparent explanations for why items are similar & recommended
+    * Limited by the quality of item metadata
+    * Can get repetitive
+
+Main Data Types:
+    * Behavioral Signals (User Interaction Data)
+        - Like
+        - Skip
+        - Dislike
+        - Add To Playlist
+        - Play
+        - Pause
+        - Replay
+        - Time Listened
+        - Search Queries
+        - Follows
+        - Session Patterns
+
+flowchart TD
+    A[songs.csv\nrow: title, genre, energy, tempo...] --> B[load_songs\nparse + cast types]
+    B --> C[Song dict\n{title, genre, energy, mood, ...}]
+    C --> D{Hard filters\nfamily_friendly / disliked genres & artists}
+    D -->|fail| Z[dropped]
+    D -->|pass| E[score_song\nweighted feature scores]
+    E --> E1[genre score\n_genre_score]
+    E --> E2[mood score\n_mood_score]
+    E --> E3[numerical scores\nenergy / tempo / valence / ...]
+    E1 & E2 & E3 --> F[weighted sum\nnormalised to 0–1]
+    F --> G[scored list\nsong, score, explanation]
+    G --> H{variety_preference > 0?}
+    H -->|yes| I[_rerank_for_variety\npenalise same-artist repeats]
+    H -->|no| J[sort by score desc]
+    I --> J
+    J --> K[top-k slice\nreturn scored\[:k\]]
+    K --> L[printed output\nTitle — Score — Because: ...]

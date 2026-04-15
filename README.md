@@ -30,6 +30,16 @@ Some prompts to answer:
 You can include a simple diagram or bullet list if helpful.
 
 ---
+The Music Machine suggests songs to users by comparing the attributes of each song in a catalog to the preferred values in the user's taste profile.
+
+Songs are described by genre, mood, energy, valence, danceability, and acousticness.
+
+To calculate a total score for a song, the recommender combines genre (30%), mood (20%), energy (20%), valence (15%), danceability (10%), and acousticness (5%) scores.
+
+Genre and mood are scored based on a mapping of genre and mood similarities. The other features are scored by how close the song's value is to the user's preference, using a gaussian function to determine proximity.
+
+Songs are then ranked by this total score, and songs with the highest score recommended (with accompanying explanations).Originally, the AI proposed a scoring system in which a song's genre and mood were scored with a 1 (is user preference genre/mood) or 0 (is any other genre/mood). This did not make sense to me because if my preferred genre is "indie" and a "folk" song slips into the song queue, I likely wouldn't mind. If an "EDM" song came on, I might would have a heart attack. With this in mind, I worked with the AI to implement a genre scoring system based on genre similarity groups to give songs of similar genres partial credit. Now a tradeoff here is that genre similarity is a little subjective, so I needed to make some judgement calls on similarity values. To do this, I provided a research paper analyzing the similarity modern genre music based on Billboard hits and asked it to create an extensive mapping of genres and their similarity scores.
+
 
 ## Getting Started
 
@@ -113,9 +123,7 @@ Combines reflection and model card framing from the Module 3 guidance. :contentR
 
 ## 1. Model Name
 
-Give your recommender a name, for example:
-
-> VibeFinder 1.0
+Music Machine
 
 ---
 
@@ -123,10 +131,7 @@ Give your recommender a name, for example:
 
 - What is this system trying to do
 - Who is it for
-
-Example:
-
-> This model suggests 3 to 5 songs from a small catalog based on a user's preferred genre, mood, and energy level. It is for classroom exploration only, not for real users.
+This model generates a list of 3 songs from a catalog based on the user's preferences for music genre, mood, energy, valence, danceability, and acousticness.
 
 ---
 
@@ -207,5 +212,7 @@ A few sentences about what you learned:
 
 - What surprised you about how your system behaved
 - How did building this change how you think about real music recommenders
+
 - Where do you think human judgment still matters, even if the model seems "smart"
 
+An AI may seem smart because it can use logic to reasonably determine things that MAY be helpful to a person or group that it has information about, but there will genuinely never be any kind of mathematical formula to acurrately describe how complex human needs and prefernces are. This is why human judgement still matters. At the end of the day, AI is used to improve the human experience, which will always be human... unique, unpredictable, and constantly growing and changing.
