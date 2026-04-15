@@ -2,39 +2,42 @@
 
 ## Project Summary
 
-In this project you will build and explain a small music recommender system.
-
-Your goal is to:
-
+In this project, I used Claude Code to build and explain a small music recommender system.
+The goals of the system are to:
 - Represent songs and a user "taste profile" as data
-- Design a scoring rule that turns that data into recommendations
-- Evaluate what your system gets right and wrong
-- Reflect on how this mirrors real world AI recommenders
-
-Replace this paragraph with your own summary of what your version does.
+- Evaluate a scoring rule that turns that song data into recommendations
 
 ---
 
 ## How The System Works
-
-Explain your design in plain language.
-
-Some prompts to answer:
-
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
-
-You can include a simple diagram or bullet list if helpful.
-
----
 The Music Machine suggests songs to users by comparing the attributes of each song in a catalog to the preferred values in the user's taste profile.
 
-Songs are described by genre, mood, energy, valence, danceability, and acousticness.
+=== SONG ===
+[genre] (enum): categorical style label, e.g. "rock", "jazz", "pop"
+[mood] (enum): emotional tone of the song, e.g. "melancholic", "upbeat", "aggressive"
+[energy] (float 0–1): intensity and activity level; 0 = calm, 1 = intense
+[tempo_bpm] (float): beats per minute, e.g. 72.0 to 180.0
+[decade] (int): release decade as a number, e.g. 1980, 1990, 2020
+[family_friendly] (bool): whether the song contains explicit content
+[valence] (float 0–1): musical positivity; 0 = dark/sad, 1 = happy/euphoric
+[acousticness] (float 0–1): degree of acoustic vs. electronic production
+[danceability] (float 0–1): how suitable the rhythm and beat is for dancing
+[is_live] (bool): live recording vs. studio recording
 
-To calculate a total score for a song, the recommender combines genre (30%), mood (20%), energy (20%), valence (15%), danceability (10%), and acousticness (5%) scores.
+=== USER PROFILE ===
+[top_genres] (list[enum], ranked): ordered list of preferred genres, e.g. ["jazz", "indie", "pop"]
+[disliked_genres] (list[enum]): hard-exclude list for genres
+[disliked_artists] (list[str]): hard-exclude list for specific artists
+[mood_preferences] (dict[enum, float]): weighted mood affinities, e.g. {"upbeat": 0.8, "melancholic": 0.3}
+[energy_range] (tuple[float, float]): acceptable energy band, e.g. (0.3, 0.8)
+[tempo_range_bpm] (tuple[float, float]): acceptable tempo band, e.g. (80.0, 140.0)
+[preferred_decade_range] (tuple[int, int]): era window, e.g. (1980, 2000)
+[danceability_preference] (float 0–1): target danceability level for recommendations
+[listening_context] (enum): intended use, e.g. "workout", "study", "commute", "social"
+[prefers_live] (bool or float 0–1): affinity for live recordings over studio versions
+[variety_preference] (float 0–1): 0 = repeat familiar artists/songs, 1 = maximize novelty
+
+To calculate a total score for a song, the recommender combines Mood21% Genre19% Energy17% Decade10% Valence12% Danceability9% Tempo8% Acousticness3% and Live1%,
 
 Genre and mood are scored based on a mapping of genre and mood similarities. The other features are scored by how close the song's value is to the user's preference, using a gaussian function to determine proximity.
 
@@ -84,19 +87,29 @@ Use this section to document the experiments you ran. For example:
 - What happened when you added tempo or valence to the score
 - How did your system behave for different types of users
 
+Regular User Profile Test
+
+![alt text](recommendation-output.png)
+
+
+"Adversarial" User Profile Tests
+
+![alt text](rec-SAD_SPRINTER.png)
+
+![alt text](rec-GENRE_NIHILIST.png)
+
+![alt text](rec-IMPOSSIBLE_TEMPO.png)
+
+![alt text](rec-CONTEXT_HIJACK.png)
+
+![alt text](rec-DECADE_PARADOX.png)
+
+
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
-
-Examples:
-
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
-
-You will go deeper on this in your model card.
+The system only scores songs present in the catalog available in songs.csv.
 
 ---
 
@@ -212,7 +225,4 @@ A few sentences about what you learned:
 
 - What surprised you about how your system behaved
 - How did building this change how you think about real music recommenders
-
-- Where do you think human judgment still matters, even if the model seems "smart"
-
 An AI may seem smart because it can use logic to reasonably determine things that MAY be helpful to a person or group that it has information about, but there will genuinely never be any kind of mathematical formula to acurrately describe how complex human needs and prefernces are. This is why human judgement still matters. At the end of the day, AI is used to improve the human experience, which will always be human... unique, unpredictable, and constantly growing and changing.

@@ -10,19 +10,19 @@ You will implement the functions in recommender.py:
 """
 
 from src.recommender import load_songs, recommend_songs
-from src.user_profiles import LATE_NIGHT_RNB
+from src.user_profiles import DECADE_PARADOX
 
 
 def main() -> None:
     songs = load_songs("data/songs.csv")
-    recommendations = recommend_songs(LATE_NIGHT_RNB, songs, k=5)
+    recommendations = recommend_songs(DECADE_PARADOX, songs, k=5)
 
     W = 52
     pad = "        "   # 8 spaces — aligns labels under the title
     lw  = 6            # label column width
 
     print("\n" + "-" * W)
-    print("  TOP RECOMMENDATIONS")
+    print("  TOP RECOMMENDATIONS: DECADE_PARADOX")
     print("-" * W)
     for i, (song, score, explanation) in enumerate(recommendations, start=1):
         bar     = "#" * round(score * 20)
