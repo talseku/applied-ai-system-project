@@ -10,38 +10,12 @@ You will implement the functions in recommender.py:
 """
 
 from src.recommender import load_songs, recommend_songs
+from src.user_profiles import LATE_NIGHT_RNB
 
 
 def main() -> None:
     songs = load_songs("data/songs.csv")
-
-    user_prefs = {
-        # Categorical — ranked list and weighted dict instead of single values
-        "top_genres":           ["pop", "indie pop"],
-        "mood_preferences":     {"happy": 1.0, "upbeat": 0.7},
-
-        # Numerical — ranges instead of single targets where applicable
-        "energy_range":         (0.60, 0.90),
-        "valence":              0.80,
-        "danceability_preference": 0.80,
-        "acousticness":         0.20,
-        "tempo_range_bpm":      (100, 140),
-        "preferred_decade_range": (2010, 2030),
-
-        # Boolean preference
-        "prefers_live":         0.2,   # prefers studio recordings
-
-        # Context and ranking policy
-        "listening_context":    "social",
-        "variety_preference":   0.5,   # penalise same-artist repeats
-        "family_friendly":      True,  # hard filter out explicit songs
-
-        # Hard excludes
-        "disliked_genres":      [],
-        "disliked_artists":     [],
-    }
-
-    recommendations = recommend_songs(user_prefs, songs, k=5)
+    recommendations = recommend_songs(LATE_NIGHT_RNB, songs, k=5)
 
     W = 52
     pad = "        "   # 8 spaces — aligns labels under the title
