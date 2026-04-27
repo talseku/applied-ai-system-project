@@ -16,3 +16,33 @@
 2026-04-27 00:19:56,258  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
 2026-04-27 00:19:56,670  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 2026-04-27 00:19:56,671  INFO  Critic iteration=0 confidence=0.92 adjust=False issues=[]
+2026-04-27 01:48:53,387  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 01:48:54,397  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:48:54,410  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:48:54,411  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:48:54,703  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:48:54,704  INFO  Critic iteration=0 confidence=0.92 adjust=False issues=[]
+2026-04-27 01:51:51,939  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 01:51:52,756  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:51:52,769  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:51:52,769  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:51:52,962  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:51:52,963  INFO  Critic iteration=0 confidence=0.92 adjust=False issues=[]
+2026-04-27 01:52:28,743  INFO  Parsing user input: chill acoustic study music, no explicit
+2026-04-27 01:52:29,503  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:52:29,516  INFO  Parsed prefs: {'mood_preferences': {'chill': 1.0, 'focused': 0.7}, 'energy_range': [0.1, 0.4], 'acousticness': 0.8, 'listening_context': 'study', 'family_friendly': True}
+2026-04-27 01:52:29,516  INFO  Parsed prefs: {'mood_preferences': {'chill': 1.0, 'focused': 0.7}, 'energy_range': [0.1, 0.4], 'acousticness': 0.8, 'listening_context': 'study', 'family_friendly': True}
+2026-04-27 01:52:29,708  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:52:29,709  INFO  Critic iteration=0 confidence=0.85 adjust=False issues=[]
+2026-04-27 01:53:37,876  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 01:53:38,658  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:53:38,668  INFO  Parsed prefs: {'top_genres': ['pop'], 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:53:38,669  INFO  Parsed prefs: {'top_genres': ['pop'], 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 01:53:38,879  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:53:38,880  INFO  Critic iteration=0 confidence=0.85 adjust=False issues=[]
+2026-04-27 01:54:15,124  INFO  Parsing user input: chill acoustic study music, no explicit
+2026-04-27 01:54:16,086  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:54:16,097  INFO  Parsed prefs: {'mood_preferences': {'chill': 1.0, 'focused': 0.7}, 'energy_range': [0.1, 0.4], 'acousticness': 0.8, 'listening_context': 'study', 'family_friendly': True}
+2026-04-27 01:54:16,097  INFO  Parsed prefs: {'mood_preferences': {'chill': 1.0, 'focused': 0.7}, 'energy_range': [0.1, 0.4], 'acousticness': 0.8, 'listening_context': 'study', 'family_friendly': True}
+2026-04-27 01:54:16,415  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 01:54:16,416  INFO  Critic iteration=0 confidence=0.82 adjust=False issues=[]

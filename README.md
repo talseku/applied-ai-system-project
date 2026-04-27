@@ -131,3 +131,6 @@ Some other limitations of the system include:
 Going into this project, I expected AI to be most useful to do the gruntwork when I actually started coding, but instead I was impressed by how helpful it was during the planning stage. It was very useful for thinking through the scoring logic and building the structure of the system before writing any code.
 
 This led me to recognize the importance of documentation and preparation and the role that they play in doftware development. They are not just extra steps at the beginning. Taking the time to understand what the system is supposed to do makes implementation exponentially easier and more organized and intentional.
+
+## DEMO
+https://www.loom.com/share/6d7cf61ef6c44ee0b18f2e7f31725c92
