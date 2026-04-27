@@ -25,9 +25,9 @@ K = 5
 PROFILES = [
     ("SAD_SPRINTER",    SAD_SPRINTER,    "high energy + sad mood conflict"),
     ("GENRE_NIHILIST",  GENRE_NIHILIST,  "empty genres + most genres disliked"),
-    ("IMPOSSIBLE_TEMPO",IMPOSSIBLE_TEMPO,"2 BPM window — Gaussian tolerance test"),
+    ("IMPOSSIBLE_TEMPO",IMPOSSIBLE_TEMPO,"2 BPM window - Gaussian tolerance test"),
     ("CONTEXT_HIJACK",  CONTEXT_HIJACK,  "user prefs vs. sleep context 70/30 blend"),
-    ("DECADE_PARADOX",  DECADE_PARADOX,  "1900–1950 decade range in modern catalogue"),
+    ("DECADE_PARADOX",  DECADE_PARADOX,  "1900-1950 decade range in modern catalogue"),
 ]
 
 
@@ -37,15 +37,15 @@ def run_harness(songs_path: str = "data/songs.csv") -> None:
     W = 72
     col = {"name": 18, "score": 7, "mood": 8, "div": 6, "k": 4, "result": 6}
 
-    print("\n" + "═" * W)
+    print("\n" + "=" * W)
     print("  ADVERSARIAL PROFILE TEST HARNESS")
-    print("═" * W)
+    print("=" * W)
     print(
         f"  {'Profile':<{col['name']}} {'AvgScore':>{col['score']}} "
         f"{'MoodAl%':>{col['mood']}} {'Divers':>{col['div']}} "
         f"{'k':>{col['k']}} {'Result':>{col['result']}}"
     )
-    print("─" * W)
+    print("-" * W)
 
     passed = 0
     results_log = []
@@ -83,17 +83,17 @@ def run_harness(songs_path: str = "data/songs.csv") -> None:
             f"{mood_pct:>{col['mood']}.0f}% "
             f"{diversity:>{col['div']}.2f} "
             f"{returned_k:>{col['k']}} "
-            f"{'✓ ' + status if status == 'PASS' else '✗ ' + status:>{col['result'] + 2}}"
+            f"{'OK ' + status if status == 'PASS' else 'XX ' + status:>{col['result'] + 3}}"
         )
 
-    print("═" * W)
+    print("=" * W)
     print(f"\n  {passed}/{len(PROFILES)} profiles passed  "
-          f"(threshold: avg_score ≥ {PASS_SCORE_THRESHOLD}, k = {K})\n")
+          f"(threshold: avg_score >= {PASS_SCORE_THRESHOLD}, k = {K})\n")
 
     # Per-profile notes
     print("  Notes:")
     for name, avg_score, mood_pct, diversity, returned_k, status, description in results_log:
-        flag = "✓" if status == "PASS" else "✗"
+        flag = "OK" if status == "PASS" else "XX"
         print(f"  {flag} {name}: {description}")
         if status == "FAIL":
             if avg_score < PASS_SCORE_THRESHOLD:

@@ -8,7 +8,7 @@
 [energy] (float 0–1): intensity and activity level; 0 = calm, 1 = intense
 [tempo_bpm] (float): beats per minute, e.g. 72.0 to 180.0
 [decade] (int): release decade as a number, e.g. 1980, 1990, 2020
-[family_friendly] (bool): whether the song contains explicit content
+[is_explicit] (bool): whether the song contains explicit content
 [valence] (float 0–1): musical positivity; 0 = dark/sad, 1 = happy/euphoric
 [acousticness] (float 0–1): degree of acoustic vs. electronic production
 [danceability] (float 0–1): how suitable the rhythm and beat is for dancing
@@ -31,35 +31,36 @@
 
 === SCORING RULE ===
 
-Total score = normalised weighted sum of per-feature scores, range [0.0, 1.0].
-Normalised means the total is divided by the sum of weights for features that
-have active user preferences, so scores stay comparable even when some prefs
-are absent.
+Total score = weighted sum of per-feature scores, range [0.0, 1.0].
+Unspecified features contribute a neutral 0.5 so WEIGHTS ratios stay stable
+regardless of profile completeness. WEIGHTS sum to 1.0, so no division step
+is needed. A 10% collaborative filtering boost is applied on top.
 
 --- PRE-SCORING HARD FILTERS (songs excluded entirely before scoring) ---
     disliked_genres     exclude songs whose genre is in user's disliked list
     disliked_artists    exclude songs by artists in user's disliked list
-    family_friendly     if True, exclude songs where family_friendly = False
+    family_friendly     if True, exclude songs where is_explicit = True
 
 --- CATEGORICAL FEATURES — similarity table (partial credit for related values) ---
-    genre_score     weight: 0.25    supports ranked top_genres list; rank-1 = 1.0×, rank-2 = 0.7×, ...
-    mood_score      weight: 0.18    supports weighted mood_preferences dict; best match wins
+    genre_score     weight: 0.19    supports ranked top_genres list; rank-1 = 1.0×, rank-2 = 0.7×, rank-3 = 0.5×, rank-4+ = 0.3×
+    mood_score      weight: 0.21    supports weighted mood_preferences dict; best match wins
 
 --- NUMERICAL FEATURES — Gaussian proximity or range proximity ---
 
     Gaussian: score = exp( -(song_value - user_target)² / (2 × σ²) )
-        σ = 0.2 for 0–1 normalised features; 1.0 at perfect match, <0.14 at ±0.4.
+        σ varies by feature (wider for lower-weight features so minor mismatches
+        don't disproportionately tank the score).
 
     Range: score = 1.0 if song_value within [low, high],
                    else Gaussian decay from nearest edge.
 
-    energy_score        weight: 0.15    range: energy_range tuple or single Gaussian target
-    valence_score       weight: 0.12    single Gaussian target
-    danceability_score  weight: 0.09    danceability_preference; single Gaussian target
-    acousticness_score  weight: 0.05    single Gaussian target
+    energy_score        weight: 0.17    range: energy_range tuple or single Gaussian target; σ = 0.20
+    valence_score       weight: 0.12    single Gaussian target; σ = 0.25
+    danceability_score  weight: 0.09    danceability_preference; single Gaussian target; σ = 0.25
+    acousticness_score  weight: 0.03    single Gaussian target; σ = 0.35
     tempo_score         weight: 0.08    range: tempo_range_bpm tuple; σ = 15 BPM outside range
-    decade_score        weight: 0.05    range: preferred_decade_range tuple; σ = 10 years outside range
-    is_live_score       weight: 0.03    score = prefers_live if is_live else (1 − prefers_live)
+    decade_score        weight: 0.10    range: preferred_decade_range tuple; σ = 10 years outside range
+    is_live_score       weight: 0.01    score = prefers_live if is_live else (1 − prefers_live)
 
 --- CONTEXT BLENDING (applied before scoring, fills in missing prefs) ---
     listening_context   "workout" / "study" / "commute" / "social" / "sleep"
@@ -108,7 +109,8 @@ flowchart TD
     E --> E2[mood score\n_mood_score]
     E --> E3[numerical scores\nenergy / tempo / valence / ...]
     E1 & E2 & E3 --> F[weighted sum\nnormalised to 0–1]
-    F --> G[scored list\nsong, score, explanation]
+    F --> F2[+ 10% collaborative boost\ncollaborative_score × 0.10]
+    F2 --> G[scored list\nsong, score, explanation]
     G --> H{variety_preference > 0?}
     H -->|yes| I[_rerank_for_variety\npenalise same-artist repeats]
     H -->|no| J[sort by score desc]

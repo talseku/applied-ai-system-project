@@ -1,111 +1,95 @@
-# 🎧 Model Card: Music Recommender Simulation
-
-## 1. Model Name  
-
-Give your model a short, descriptive name.  
-Example: **VibeFinder 1.0**  
+# Model Card: Music Machine
 
 ---
 
-## 2. Intended Use  
+## 1. Model Name
 
-Describe what your recommender is designed to do and who it is for. 
-
-Prompts:  
-
-- What kind of recommendations does it generate  
-- What assumptions does it make about the user  
-- Is this for real users or classroom exploration  
+**Music Machine 2.0** — a content-based music recommender with an agentic critic loop.
 
 ---
 
-## 3. How the Model Works  
+## 2. Intended Use
 
-Explain your scoring approach in simple language.  
+Music Machine recommends songs based on a user's mood, energy preferences, genre taste, and listening context. It is designed for a single user at a time — there is no account system or persistent history.
 
-Prompts:  
+The system accepts either a structured preference profile (a Python dict) or a plain English request like "something moody and fast for my run, no country." It returns a ranked list of up to 10 songs with a plain-language explanation for each pick.
 
-- What features of each song are used (genre, energy, mood, etc.)  
-- What user preferences are considered  
-- How does the model turn those into a score  
-- What changes did you make from the starter logic  
-
-Avoid code here. Pretend you are explaining the idea to a friend who does not program.
+This is a classroom simulation, not a production product. It assumes the user's preferences are either provided directly or can be accurately extracted from a short text description. It does not learn from feedback over time.
 
 ---
 
-## 4. Data  
+## 3. How the Model Works
 
-Describe the dataset the model uses.  
+Every song in the catalogue gets a score between 0 and 1. The score is calculated by comparing the song's attributes to the user's preferences across nine features: genre, mood, energy, tempo, valence (how happy or dark the song sounds), danceability, acousticness, release decade, and whether it is a live recording.
 
-Prompts:  
+Each feature is given a weight based on how much it matters to most listening decisions. Genre and mood together account for 40% of the score. Energy accounts for 17%. The remaining 43% is split across the other seven features. Features the user didn't specify contribute a neutral 0.5 so they don't unfairly influence the result.
 
-- How many songs are in the catalog  
-- What genres or moods are represented  
-- Did you add or remove data  
-- Are there parts of musical taste missing in the dataset  
+For numerical features like energy and tempo, the system doesn't draw a hard line. Instead, it gives partial credit: a song just outside the preferred range scores slightly lower, not zero. This is called Gaussian decay — the score drops smoothly the further a song is from the target.
 
----
+Before scoring, songs by disliked artists or in disliked genres are removed entirely. Explicit songs are also removed if the user wants family-friendly results.
 
-## 5. Strengths  
+After scoring, the list can be reranked for variety: if the user wants diverse recommendations, songs by the same artist are penalised each time they appear so the list spreads across more artists.
 
-Where does your system seem to work well  
-
-Prompts:  
-
-- User types for which it gives reasonable results  
-- Any patterns you think your scoring captures correctly  
-- Cases where the recommendations matched your intuition  
+Finally, an AI critic (Groq's Llama 3.3 model) reviews the top results against the original request and returns a confidence score. If confidence is below 0.65, it suggests adjustments to the preferences and the system reruns — up to twice.
 
 ---
 
-## 6. Limitations and Bias 
+## 4. Data
 
-Where the system struggles or behaves unfairly. 
+The catalogue contains **25 songs** across **18 genres**: pop, indie pop, electropop, lofi, ambient, rock, indie rock, hip hop, trap, r&b, jazz, folk, country, edm, synthwave, k-pop, latin pop, and bedroom pop.
 
-Prompts:  
+Each song has 15 attributes: id, title, artist, genre, mood, energy (0–1), tempo in BPM, valence (0–1), danceability (0–1), acousticness (0–1), decade, is_explicit (true/false), content_intensity (0–1), collaborative_score (0–1), and is_live (true/false).
 
-- Features it does not consider  
-- Genres or moods that are underrepresented  
-- Cases where the system overfits to one preference  
-- Ways the scoring might unintentionally favor some users  
+The dataset was manually constructed for this project. Songs are fictional. Genres skew toward contemporary western popular music — classical, metal, world music, jazz subgenres, and non-English language music are mostly absent. The decade range is roughly 1970–2025, with most songs from the 2010s–2020s.
 
 ---
 
-## 7. Evaluation  
+## 5. Strengths
 
-How you checked whether the recommender behaved as expected. 
-
-Prompts:  
-
-- Which user profiles you tested  
-- What you looked for in the recommendations  
-- What surprised you  
-- Any simple tests or comparisons you ran  
-
-No need for numeric metrics unless you created some.
+- Works well for common listening contexts: pop/upbeat/workout, lo-fi/study, R&B/evening. These are the most represented genre clusters and the scorer's weights are tuned for them.
+- Handles conflicting preferences gracefully — rather than crashing or returning zero results, it uses Gaussian decay to find the best available compromise.
+- Each recommendation includes a plain-language explanation tied directly to the scoring logic, not a generic caption.
+- The variety reranker prevents back-to-back results from the same artist when diversity is requested.
+- The critic loop catches obvious mismatches (wrong genre cluster, energy/mood conflict) and can correct them without user input.
 
 ---
 
-## 8. Future Work  
+## 6. Limitations and Bias
 
-Ideas for how you would improve the model next.  
+**Small catalogue.** 25 songs is not enough to serve users with niche tastes. A user requesting bebop jazz or Afrobeats will likely get the one or two nearest results in the catalogue regardless of how well they actually match.
 
-Prompts:  
+**Genre and era imbalance.** Pop, indie pop, and lo-fi have the most songs. Classical, metal, world music, and pre-1980 music are underrepresented or absent. Users who prefer those genres will get poor results.
 
-- Additional features or preferences  
-- Better ways to explain recommendations  
-- Improving diversity among the top results  
-- Handling more complex user tastes  
+**Collaborative score is static.** The 10% collaborative filtering boost reads a fixed number from the CSV — it doesn't reflect real user listening patterns. In practice it adds a small, constant bias toward songs that were assigned high values when the dataset was built.
+
+**Mood metric undercounts quality.** The evaluation prints a "mood alignment %" that counts only exact mood string matches. A song rated "happy" will count as a miss even when the user asked for "upbeat" — despite the scorer correctly giving it 0.85 similarity credit. The metric is conservative and will typically report lower than the actual quality of the recommendations.
+
+**Critic confidence is noisy.** The LLM critic returns a confidence float, but that number isn't calibrated against anything. A 0.63 vs. 0.67 confidence rating is effectively random and can trigger or skip an adjustment iteration for arbitrary reasons.
+
+**Filter bubble risk.** Without a real diversity mechanism beyond the artist reranker, users who only specify one genre will receive results tightly clustered around that genre. The system has no mechanism to surface unexpected but enjoyable songs from adjacent genres unless the user explicitly enables variety.
 
 ---
 
-## 9. Personal Reflection  
+## 7. Evaluation
 
-A few sentences about your experience.  
+Five adversarial user profiles were designed to stress-test edge cases:
 
-Prompts:  
+- **SAD_SPRINTER**: high energy + sad mood — tests whether mood weight beats energy weight
+- **GENRE_NIHILIST**: no genre preference + most genres blocked — tests graceful degradation on a tiny filtered pool
+- **IMPOSSIBLE_TEMPO**: 2 BPM window — tests Gaussian tolerance on an unreachable constraint
+- **CONTEXT_HIJACK**: extreme energy prefs + conflicting sleep context — tests the 70/30 blend
+- **DECADE_PARADOX**: 1900–1950 date range in a modern catalogue — tests decade Gaussian decay at large distance
 
-- What you learned about recommender systems  
-- Something unexpected or interesting you discovered  
-- How this changed the way you think about music recommendation apps  
+All 5 returned 5 results with average scores above 0.45, confirming the scorer handles adversarial inputs without crashing or returning empty lists.
+
+The most surprising result was IMPOSSIBLE_TEMPO scoring 0.87. With SIGMA_TEMPO = 15 BPM, the Gaussian decay is forgiving enough that songs 30+ BPM outside the 2-BPM window still score around 0.33 on tempo alone. The tempo constraint is effectively soft — this is intentional leniency in the design, but means narrow tempo requirements can't be strictly enforced.
+
+---
+
+## 8. Future Work
+
+- **Real collaborative filtering**: replace the static `collaborative_score` column with actual user interaction data (plays, skips, likes). Even a small interaction log would make the 10% CF boost meaningful.
+- **Larger, real catalogue**: 25 songs is a simulation. Integrating with a real music API (Spotify, MusicBrainz) would make recommendations useful across a much wider range of tastes and expose the scorer to real metadata quality issues.
+- **Feedback loop**: allow users to rate results ("good match" / "wrong vibe") and use those signals to adjust weights per user over time.
+- **Calibrated critic confidence**: replace the raw LLM confidence float with a calibrated threshold — e.g., only trigger adjustments when confidence falls below a threshold validated against known-bad recommendations.
+- **Mood metric fix**: change the mood alignment % to count similarity-weighted matches, not just exact string matches, so the evaluation metric reflects the same logic as the scorer.

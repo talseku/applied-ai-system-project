@@ -14,6 +14,8 @@ import os
 from typing import Dict, List, Tuple
 
 from groq import Groq
+from dotenv import load_dotenv
+load_dotenv()
 
 from src.recommender import load_songs, recommend_songs
 
@@ -85,13 +87,19 @@ def parse_user_input(text: str) -> Dict:
         ],
     )
     raw = response.choices[0].message.content.strip()
+    # Strip markdown code fences if the model wrapped the JSON
+    if raw.startswith("```"):
+        raw = raw.split("```", 2)[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+        raw = raw.strip()
     try:
         prefs = json.loads(raw)
         logging.info("Parsed prefs: %s", prefs)
         return prefs
     except json.JSONDecodeError:
-        logging.error("Failed to parse Claude response as JSON: %s", raw)
-        raise ValueError(f"Claude returned non-JSON: {raw}")
+        logging.error("Failed to parse LLM response as JSON: %s", raw)
+        raise ValueError(f"LLM returned non-JSON: {raw}")
 
 
 # ---------------------------------------------------------------------------
@@ -139,6 +147,11 @@ def _run_critic(original_request: str, user_prefs: Dict, results: List[Tuple]) -
         ],
     )
     raw = response.choices[0].message.content.strip()
+    if raw.startswith("```"):
+        raw = raw.split("```", 2)[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+        raw = raw.strip()
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
@@ -161,9 +174,9 @@ def run_agent(user_input: str, songs_path: str = "data/songs.csv", k: int = 5) -
     pad = "        "
     lw = 10
 
-    print(f"\n{'─' * W}")
+    print(f"\n{'-' * W}")
     print(f"  REQUEST: {user_input}")
-    print(f"{'─' * W}")
+    print(f"{'-' * W}")
 
     print(f"\n  [PARSE]  Converting request to structured preferences...")
     user_prefs = parse_user_input(user_input)
@@ -207,9 +220,9 @@ def run_agent(user_input: str, songs_path: str = "data/songs.csv", k: int = 5) -
             user_prefs = {**user_prefs, **adjustments}
 
     # --- Print final recommendations ---
-    print(f"\n{'─' * W}")
+    print(f"\n{'-' * W}")
     print(f"  TOP {k} RECOMMENDATIONS")
-    print(f"{'─' * W}")
+    print(f"{'-' * W}")
     for i, (song, score, explanation) in enumerate(results, start=1):
         bar = "#" * round(score * 20)
         reasons = explanation.split("; ")
@@ -234,11 +247,11 @@ def run_agent(user_input: str, songs_path: str = "data/songs.csv", k: int = 5) -
     unique_artists = len({r[0]["artist"] for r in results})
     diversity = unique_artists / len(results) if results else 0.0
 
-    print(f"\n{'─' * W}")
+    print(f"\n{'-' * W}")
     print(f"  EVALUATION SUMMARY")
-    print(f"{'─' * W}")
+    print(f"{'-' * W}")
     print(f"{pad}{'Avg score':<{lw}} {avg_score:.2f}")
     print(f"{pad}{'Mood match':<{lw}} {mood_pct:.0f}%  ({mood_matches}/{len(results) if results else k})")
     print(f"{pad}{'Diversity':<{lw}} {diversity:.2f}  ({unique_artists} unique artists)")
     print(f"{pad}{'Confidence':<{lw}} {confidence:.2f}  (after {iterations} critic iteration{'s' if iterations != 1 else ''})")
-    print(f"{'─' * W}\n")
+    print(f"{'-' * W}\n")

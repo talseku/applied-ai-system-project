@@ -1,0 +1,18 @@
+2026-04-27 00:14:41,898  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 00:17:28,292  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 00:17:29,193  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 00:17:29,206  ERROR  Failed to parse Claude response as JSON: ```
+{
+  "top_genres": ["pop"],
+  "mood_preferences": {"upbeat": 1.0},
+  "energy_range": [0.7, 1.0],
+  "listening_context": "social",
+  "disliked_genres": ["metal"]
+}
+```
+2026-04-27 00:19:55,391  INFO  Parsing user input: upbeat pop for a party, no metal
+2026-04-27 00:19:56,247  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 00:19:56,258  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 00:19:56,258  INFO  Parsed prefs: {'top_genres': ['pop'], 'mood_preferences': {'upbeat': 1.0}, 'energy_range': [0.7, 1.0], 'listening_context': 'social', 'disliked_genres': ['metal']}
+2026-04-27 00:19:56,670  INFO  HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 00:19:56,671  INFO  Critic iteration=0 confidence=0.92 adjust=False issues=[]
