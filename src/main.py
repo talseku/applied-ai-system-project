@@ -1,25 +1,32 @@
 """
 Command line runner for the Music Recommender Simulation.
 
-This file helps you quickly run and test your recommender.
-
-You will implement the functions in recommender.py:
-- load_songs
-- score_song
-- recommend_songs
+Usage:
+  python -m src.main                        # direct profile mode (no API key needed)
+  python -m src.main --agent "your request" # natural language mode (requires ANTHROPIC_API_KEY)
 """
+
+import sys
 
 from src.recommender import load_songs, recommend_songs
 from src.user_profiles import DECADE_PARADOX
 
 
 def main() -> None:
+    # NL agent mode: python -m src.main --agent "something moody and fast"
+    if len(sys.argv) >= 3 and sys.argv[1] == "--agent":
+        from src.agent import run_agent
+        user_input = " ".join(sys.argv[2:])
+        run_agent(user_input)
+        return
+
+    # Default: direct profile mode
     songs = load_songs("data/songs.csv")
     recommendations = recommend_songs(DECADE_PARADOX, songs, k=5)
 
     W = 52
-    pad = "        "   # 8 spaces — aligns labels under the title
-    lw  = 6            # label column width
+    pad = "        "
+    lw  = 6
 
     print("\n" + "-" * W)
     print("  TOP RECOMMENDATIONS: DECADE_PARADOX")
